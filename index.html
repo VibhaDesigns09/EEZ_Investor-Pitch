@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EEZ — Pre-Transaction Fraud Prevention for Financial Institutions</title>
+<meta name="description" content="EEZ reduces fraud loss and increases retention in digital-first users. A pre-transaction prevention layer for banks and fintechs." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Montserrat:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   EEZ — Investor Deck
+   13-slide format · DM Serif Display titles · Montserrat body
+   Deck-style, signal-dense, footer strip on every slide.
+   ============================================================ */
+
+:root {
+  --bg: #F5F2EC;
+  --ink: #131333;
+  --ink-soft: #5e5b54;
+  --mute: #a5a09a;
+  --line: rgba(19,19,51,0.1);
+
+  --eez-purple: #5957F0;
+  --eez-purple-deep: #2320A6;
+  --eez-green: #C4EF6F;
+  --eez-orange: #FB6F3A;
+  --eez-cream: #F5F2EC;
+  --eez-dark: #131333;
+  --alarm: #ff3b30;
+
+  --shadow: 0 30px 60px -20px rgba(19,19,51,0.18), 0 10px 20px -10px rgba(19,19,51,0.1);
+
+  --t-title: 50px;
+  --t-sub: 30px;
+  --t-body: 22px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Gotham', 'Montserrat', system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.025;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0   0 0 0 0 0   0 0 0 0 0.2   0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ============================================================
+   FIXED UI · footer strip (deck-style) · controls · progress
+   ============================================================ */
+
+.deck-footer {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 32px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  padding: 0 26px;
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+  pointer-events: none;
+}
+.deck-footer .ft-strip {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 18px;
+  color: var(--ink);
+  opacity: 0.42;
+}
+.deck-footer.dark .ft-strip { color: var(--eez-cream); }
+.deck-footer .ft-name { font-weight: 700; letter-spacing: 0.08em; }
+.deck-footer .ft-sep { width: 1px; height: 10px; background: currentColor; opacity: 0.5; }
+.deck-footer .ft-meta { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.16em; font-size: 9.5px; }
+.deck-footer .ft-page { margin-left: auto; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.16em; font-size: 9.5px; font-weight: 500; }
+
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--eez-orange);
+  z-index: 99;
+  transition: width 80ms linear;
+}
+
+.controls {
+  position: fixed;
+  bottom: 50px;
+  right: 24px;
+  z-index: 60;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.ctrl-btn {
+  background: var(--eez-dark);
+  color: var(--eez-cream);
+  border: 0; padding: 0;
+  border-radius: 100px;
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease, background 0.2s ease;
+}
+.ctrl-btn.next {
+  padding: 12px 18px 12px 22px;
+  gap: 10px;
+  box-shadow: 0 10px 30px -8px rgba(19,19,51,0.4);
+}
+.ctrl-btn.next:hover { transform: translateY(-2px); background: var(--eez-purple); }
+.ctrl-btn.next .arr {
+  display: inline-block;
+  width: 18px; height: 18px;
+  background: var(--eez-green);
+  border-radius: 50%;
+  color: var(--eez-dark);
+  line-height: 18px;
+  font-size: 11px;
+  font-weight: 900;
+}
+.ctrl-btn.round { width: 38px; height: 38px; font-size: 13px; }
+.ctrl-btn.round:hover { background: var(--eez-purple); }
+
+.kb-hint {
+  position: fixed;
+  bottom: 60px;
+  left: 26px;
+  z-index: 55;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.35;
+  display: flex;
+  gap: 12px;
+}
+.kb-hint kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  background: rgba(19,19,51,0.05);
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 9px;
+  margin: 0 1px;
+}
+.dark-bg .kb-hint { color: var(--eez-cream); }
+.dark-bg .kb-hint kbd { background: rgba(245,242,236,0.08); }
+.dark-bg .deck-footer .ft-strip { color: var(--eez-cream); }
+
+@media (max-width: 700px) {
+  .kb-hint { display: none; }
+  .controls { bottom: 42px; right: 16px; }
+  .ctrl-btn.next { padding: 10px 14px; font-size: 11px; }
+}
+
+/* ============================================================
+   SLIDE BASE
+   ============================================================ */
+
+.slide {
+  min-height: 100vh;
+  padding: 70px 6vw 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.wrap { max-width: 1200px; width: 100%; margin: 0 auto; position: relative; z-index: 2; }
+
+.slide-num {
+  position: absolute;
+  top: 36px;
+  left: 6vw;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.5;
+  font-weight: 600;
+}
+.dark-bg .slide-num { color: var(--eez-cream); }
+.slide-num .num { color: var(--eez-orange); font-weight: 700; }
+
+/* Reveal */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.in { opacity: 1; transform: translateY(0); }
+.reveal.d1 { transition-delay: 0.12s; }
+.reveal.d2 { transition-delay: 0.24s; }
+.reveal.d3 { transition-delay: 0.36s; }
+.reveal.d4 { transition-delay: 0.48s; }
+.reveal.d5 { transition-delay: 0.6s; }
+.reveal.d6 { transition-delay: 0.72s; }
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+
+.kicker {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--eez-orange);
+  margin-bottom: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.kicker::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+.dark-bg .kicker { color: var(--eez-green); }
+
+h1.title, .title-t {
+  font-family: 'DM Serif Display', serif;
+  font-weight: 400;
+  font-size: clamp(34px, 5vw, var(--t-title));
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.4rem;
+}
+h1.title em, .title-t em {
+  font-style: italic;
+}
+.dark-bg h1.title, .dark-bg .title-t { color: var(--eez-cream); }
+
+h2.sub, .sub-t {
+  font-family: 'DM Serif Display', serif;
+  font-weight: 400;
+  font-size: clamp(22px, 2.6vw, var(--t-sub));
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+h2.sub em, .sub-t em { font-style: italic; }
+.dark-bg h2.sub, .dark-bg .sub-t { color: var(--eez-cream); }
+
+p.body, .body-t {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-weight: 400;
+  font-size: clamp(15px, 1.4vw, var(--t-body));
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 60ch;
+}
+.body-t.tight { line-height: 1.45; }
+p.body strong, .body-t strong { font-weight: 700; color: var(--ink); }
+.dark-bg p.body, .dark-bg .body-t { color: rgba(245,242,236,0.78); }
+.dark-bg p.body strong, .dark-bg .body-t strong { color: var(--eez-cream); }
+
+.lead {
+  font-family: 'DM Serif Display', serif;
+  font-weight: 400;
+  font-size: clamp(18px, 1.7vw, 26px);
+  line-height: 1.4;
+  color: var(--ink-soft);
+  max-width: 56ch;
+  font-style: italic;
+}
+.dark-bg .lead { color: rgba(245,242,236,0.78); }
+
+.source-note {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--mute);
+  text-transform: uppercase;
+  margin-top: 1rem;
+}
+.dark-bg .source-note { color: rgba(245,242,236,0.45); }
+.source-note.inline {
+  display: inline-block;
+  margin-top: 0;
+}
+
+/* ============================================================
+   COMPONENTS — pills, big-numbers, bars, tables
+   ============================================================ */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 100px;
+  background: rgba(89,87,240,0.1);
+  color: var(--eez-purple);
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.pill.orange { background: rgba(251,111,58,0.12); color: var(--eez-orange); }
+.pill.dark { background: var(--eez-dark); color: var(--eez-cream); }
+.pill.green { background: var(--eez-green); color: var(--eez-dark); }
+
+.big-num {
+  font-family: 'DM Serif Display', serif;
+  font-weight: 400;
+  font-size: clamp(48px, 7vw, 92px);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.big-num em { font-style: italic; }
+.big-num.orange { color: var(--eez-orange); }
+.big-num.purple { color: var(--eez-purple); }
+.big-num.green { color: var(--eez-green); }
+.big-num .unit {
+  font-size: 0.4em;
+  color: var(--ink-soft);
+  font-style: normal;
+}
+
+.tag-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-top: 8px;
+  font-weight: 500;
+}
+.dark-bg .tag-line { color: rgba(245,242,236,0.55); }
+
+</style>
+</head>
+<body>
+
+<!-- FIXED UI -->
+<div class="progress-bar" id="progressBar"></div>
+
+<footer class="deck-footer" id="deckFooter">
+  <div class="ft-strip">
+    <span class="ft-name">EEZ</span>
+    <span class="ft-sep"></span>
+    <span class="ft-meta">Pre-Transaction Fraud Prevention for Financial Institutions</span>
+    <span class="ft-page" id="ftPage">01 / 13 · 27 APR 2026</span>
+  </div>
+</footer>
+
+<div class="kb-hint">
+  <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+</div>
+<div class="controls">
+  <button class="ctrl-btn next" id="nextBtn">Next <span class="arr">→</span></button>
+</div>
+
+<style>
+/* Slide 1 — HERO */
+#s1 {
+  background: var(--eez-dark);
+  color: var(--eez-cream);
+  align-items: center;
+  justify-content: center;
+}
+#s1::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 75% 25%, rgba(89,87,240,0.25), transparent 55%),
+    radial-gradient(circle at 25% 75%, rgba(251,111,58,0.12), transparent 55%);
+}
+.hero-mark {
+  font-family: 'DM Serif Display', serif;
+  font-weight: 400;
+  font-size: clamp(120px, 24vw, 320px);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--eez-green);
+  margin-bottom: 1rem;
+  font-style: italic;
+}
+.hero-mark .dot-mark {
+  color: var(--eez-orange);
+  font-style: normal;
+  font-size: 0.5em;
+  margin-left: -0.04em;
+}
+.hero-tag {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-weight: 500;
+  font-size: clamp(18px, 2vw, 26px);
+  letter-spacing: -0.005em;
+  color: var(--eez-cream);
+  max-width: 32ch;
+  margin: 1rem auto 2.5rem;
+  line-height: 1.3;
+}
+.hero-tag em {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  color: var(--eez-green);
+}
+
+.hero-arch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+.hero-arch .arch-node {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  border-radius: 100px;
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+.hero-arch .arch-node.user { background: rgba(245,242,236,0.1); color: var(--eez-cream); border: 1px solid rgba(245,242,236,0.2); }
+.hero-arch .arch-node.eez {
+  background: var(--eez-orange);
+  color: var(--eez-dark);
+  font-weight: 800;
+  padding: 14px 24px;
+  box-shadow: 0 0 0 4px rgba(251,111,58,0.2), 0 0 30px rgba(251,111,58,0.3);
+}
+.hero-arch .arch-node.bank { background: rgba(245,242,236,0.1); color: var(--eez-cream); border: 1px solid rgba(245,242,236,0.2); }
+.hero-arch .arch-arrow {
+  color: var(--eez-green);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.hero-meta {
+  margin-top: 4rem;
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(245,242,236,0.45);
+}
+
+/* Slide 2 — PROBLEM SIZE */
+#s2 { background: var(--eez-cream); }
+.s2-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 5vw;
+  align-items: center;
+  margin-top: 2rem;
+}
+.problem-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+}
+.problem-stat {
+  border-left: 3px solid var(--eez-orange);
+  padding-left: 22px;
+}
+.problem-stat .lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  color: var(--eez-orange);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.problem-stat .num {
+  font-family: 'DM Serif Display', serif;
+  font-weight: 400;
+  font-size: clamp(40px, 5.5vw, 72px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+.problem-stat .num .unit { font-size: 0.4em; color: var(--ink-soft); }
+.problem-stat .desc {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.fraud-chart-wrap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.fraud-chart-wrap svg { width: 100%; height: auto; overflow: visible; }
+.chart-bar-anim {
+  transform-origin: bottom;
+  transform: scaleY(0);
+  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.in .chart-bar-anim { transform: scaleY(1); }
+.in .chart-bar-anim:nth-of-type(1) { transition-delay: 0.2s; }
+.in .chart-bar-anim:nth-of-type(2) { transition-delay: 0.35s; }
+.in .chart-bar-anim:nth-of-type(3) { transition-delay: 0.5s; }
+.in .chart-bar-anim:nth-of-type(4) { transition-delay: 0.65s; }
+.in .chart-bar-anim:nth-of-type(5) { transition-delay: 0.8s; }
+.chart-label-fade { opacity: 0; transition: opacity 0.5s ease; }
+.in .chart-label-fade { opacity: 1; transition-delay: 1.5s; }
+
+/* Slide 3 — STORY */
+#s3 {
+  background: var(--eez-dark);
+  color: var(--eez-cream);
+}
+.story-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 5vw;
+  align-items: center;
+  margin-top: 2rem;
+}
+.story-thread {
+  background: rgba(245,242,236,0.04);
+  border: 1px solid rgba(245,242,236,0.1);
+  border-radius: 18px;
+  padding: 22px 20px;
+  max-width: 460px;
+  margin: 0 auto;
+}
+.story-time-band {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  color: rgba(245,242,236,0.4);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 12px 0;
+}
+.story-msg {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.story-msg.them {
+  background: rgba(245,242,236,0.08);
+  color: var(--eez-cream);
+  border-bottom-left-radius: 4px;
+}
+.story-msg.me {
+  background: var(--eez-purple);
+  color: var(--eez-cream);
+  border-bottom-right-radius: 4px;
+  margin-left: auto;
+}
+.story-msg.hr {
+  background: rgba(255,59,48,0.15);
+  border: 1px solid rgba(255,59,48,0.4);
+  color: var(--eez-cream);
+  font-size: 13.5px;
+  max-width: 92%;
+}
+.story-msg.hr .from {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: rgba(245,242,236,0.55);
+  letter-spacing: 0.18em;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.story-msg.hr .word-phishing {
+  color: var(--alarm);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.story-msg .when {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  opacity: 0.55;
+  letter-spacing: 0.08em;
+  margin-top: 4px;
+}
+.story-silence {
+  text-align: center;
+  padding: 24px 10px;
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  color: rgba(255,59,48,0.85);
+  font-size: 16px;
+}
+.story-silence::before, .story-silence::after {
+  content: "···";
+  display: block;
+  color: rgba(255,59,48,0.5);
+  letter-spacing: 0.5em;
+  font-size: 1.1rem;
+  margin: 8px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-style: normal;
+}
+
+.story-cost-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 2rem;
+}
+.story-cost-item {
+  padding: 14px 16px;
+  background: rgba(245,242,236,0.04);
+  border-radius: 10px;
+  border-left: 3px solid var(--eez-orange);
+}
+.story-cost-item .who {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  color: var(--eez-orange);
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.story-cost-item .what {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--eez-cream);
+  font-weight: 500;
+}
+.story-cost-item.bank { border-left-color: var(--alarm); }
+.story-cost-item.bank .who { color: var(--alarm); }
+
+/* Slide 4 — COST TO BANKS */
+#s4 { background: var(--eez-cream); }
+.s4-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 5vw;
+  align-items: center;
+  margin-top: 2rem;
+}
+.multiplier-viz {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.multiplier-viz svg { width: 100%; height: auto; overflow: visible; }
+
+.cost-impact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--line);
+  padding-top: 2rem;
+}
+.cost-impact {
+  padding: 16px 18px;
+  background: rgba(89,87,240,0.05);
+  border-radius: 12px;
+}
+.cost-impact .ci-num {
+  font-family: 'DM Serif Display', serif;
+  font-weight: 400;
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  color: var(--eez-purple);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.cost-impact .ci-num.orange { color: var(--eez-orange); }
+.cost-impact .ci-lbl {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.cost-impact .ci-desc {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .s2-grid, .s4-layout, .story-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .cost-impact-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<!-- ============================================================
+     SLIDE 1 — HERO
+     ============================================================ -->
+<section id="s1" class="slide dark-bg" data-slide="01">
+  <div class="wrap" style="text-align: center;">
+    <div class="reveal">
+      <div class="hero-mark">eez<span class="dot-mark">.</span></div>
+    </div>
+    <h1 class="title-t reveal d1" style="color: var(--eez-cream); font-size: clamp(24px, 2.5vw, 36px); margin-bottom: 1.5rem;">
+      Pre-Transaction Fraud Prevention<br/>
+      <em style="color: var(--eez-green);">for Financial Institutions.</em>
+    </h1>
+    <p class="hero-tag reveal d2">
+      Reducing fraud loss and increasing retention<br/>in <em>digital-first users.</em>
+    </p>
+    <div class="hero-arch reveal d3">
+      <div class="arch-node user">User</div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-node eez">eez. layer</div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-node bank">Bank</div>
+    </div>
+    <div class="hero-meta reveal d4">
+      <span>Behavior-first</span>
+      <span>·</span>
+      <span>API-integrated</span>
+      <span>·</span>
+      <span>Built as Gen Z, scaling to all</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 2 — PROBLEM SIZE
+     ============================================================ -->
+<section id="s2" class="slide" data-slide="02">
+  <div class="slide-num"><span class="num">02</span> · The problem</div>
+  <div class="wrap">
+    <div class="kicker reveal">Yes — the problem is enormous.</div>
+    <h1 class="title reveal d1">
+      Fraud is the <em>fastest-growing tax</em><br/>on American consumers.
+    </h1>
+
+    <div class="s2-grid">
+      <div class="problem-stack">
+        <div class="problem-stat reveal d2">
+          <div class="lbl">Reported losses · 2024</div>
+          <div class="num">$16.6<span class="unit">B</span></div>
+          <div class="desc">Reported to the FBI's Internet Crime Complaint Center — a <strong>33% increase</strong> over 2023.</div>
+        </div>
+        <div class="problem-stat reveal d3">
+          <div class="lbl">Estimated true cost</div>
+          <div class="num">$119<span class="unit">B</span></div>
+          <div class="desc">When underreporting is factored in. Most fraud never reaches the FBI's data — victims feel ashamed, or don't know they can report it.</div>
+        </div>
+        <div class="problem-stat reveal d4">
+          <div class="lbl">Cyber-enabled crime</div>
+          <div class="num">+33<span class="unit">% YoY</span></div>
+          <div class="desc">AI-accelerated phishing, voice cloning, and synthetic identity fraud are scaling faster than detection.</div>
+        </div>
+      </div>
+
+      <div class="reveal d3">
+        <div class="fraud-chart-wrap">
+          <svg viewBox="0 0 540 380" xmlns="http://www.w3.org/2000/svg">
+            <!-- title -->
+            <text x="0" y="20" font-family="Montserrat,sans-serif" font-size="13" font-weight="700" fill="#131333">US fraud losses · reported · 2020–2024</text>
+            <text x="0" y="38" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" letter-spacing="1.2">SOURCE · FBI IC3 ANNUAL REPORTS</text>
+
+            <!-- gridlines -->
+            <line x1="60" y1="80" x2="540" y2="80" stroke="rgba(19,19,51,0.04)"/>
+            <line x1="60" y1="160" x2="540" y2="160" stroke="rgba(19,19,51,0.04)"/>
+            <line x1="60" y1="240" x2="540" y2="240" stroke="rgba(19,19,51,0.04)"/>
+            <line x1="60" y1="320" x2="540" y2="320" stroke="rgba(19,19,51,0.12)"/>
+
+            <text x="55" y="324" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" text-anchor="end">$0</text>
+            <text x="55" y="244" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" text-anchor="end">$5B</text>
+            <text x="55" y="164" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" text-anchor="end">$10B</text>
+            <text x="55" y="84" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" text-anchor="end">$15B</text>
+
+            <!-- Bars: 2020=$4.2B, 2021=$6.9B, 2022=$10.3B, 2023=$12.5B, 2024=$16.6B -->
+            <!-- max height=240px = $15B; convert: 4.2/15 *240 = 67, 6.9/15=110, 10.3/15=165, 12.5/15=200, 16.6/15=266 -->
+            <rect class="chart-bar-anim" x="100" y="253" width="60" height="67" fill="#5957F0" opacity="0.4"/>
+            <rect class="chart-bar-anim" x="180" y="210" width="60" height="110" fill="#5957F0" opacity="0.55"/>
+            <rect class="chart-bar-anim" x="260" y="155" width="60" height="165" fill="#5957F0" opacity="0.7"/>
+            <rect class="chart-bar-anim" x="340" y="120" width="60" height="200" fill="#FB6F3A" opacity="0.8"/>
+            <rect class="chart-bar-anim" x="420" y="54" width="60" height="266" fill="#FB6F3A"/>
+
+            <!-- Bar labels above -->
+            <g class="chart-label-fade">
+              <text x="130" y="246" font-family="Montserrat,sans-serif" font-size="11" font-weight="700" fill="#131333" text-anchor="middle">$4.2B</text>
+              <text x="210" y="203" font-family="Montserrat,sans-serif" font-size="11" font-weight="700" fill="#131333" text-anchor="middle">$6.9B</text>
+              <text x="290" y="148" font-family="Montserrat,sans-serif" font-size="11" font-weight="700" fill="#131333" text-anchor="middle">$10.3B</text>
+              <text x="370" y="113" font-family="Montserrat,sans-serif" font-size="11" font-weight="700" fill="#FB6F3A" text-anchor="middle">$12.5B</text>
+              <text x="450" y="47" font-family="Montserrat,sans-serif" font-size="13" font-weight="800" fill="#FB6F3A" text-anchor="middle">$16.6B</text>
+            </g>
+
+            <!-- X axis labels -->
+            <text x="130" y="345" font-family="JetBrains Mono,monospace" font-size="10" fill="#5e5b54" text-anchor="middle" letter-spacing="1">2020</text>
+            <text x="210" y="345" font-family="JetBrains Mono,monospace" font-size="10" fill="#5e5b54" text-anchor="middle" letter-spacing="1">2021</text>
+            <text x="290" y="345" font-family="JetBrains Mono,monospace" font-size="10" fill="#5e5b54" text-anchor="middle" letter-spacing="1">2022</text>
+            <text x="370" y="345" font-family="JetBrains Mono,monospace" font-size="10" fill="#5e5b54" text-anchor="middle" letter-spacing="1">2023</text>
+            <text x="450" y="345" font-family="JetBrains Mono,monospace" font-size="10" fill="#FB6F3A" text-anchor="middle" font-weight="700" letter-spacing="1">2024</text>
+
+            <!-- 4× growth callout -->
+            <g class="chart-label-fade">
+              <line x1="130" y1="265" x2="450" y2="55" stroke="#FB6F3A" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+              <rect x="180" y="80" width="170" height="36" rx="4" fill="#131333"/>
+              <text x="265" y="98" font-family="Montserrat,sans-serif" font-size="11" font-weight="700" fill="#C4EF6F" text-anchor="middle">4× growth in 4 years</text>
+              <text x="265" y="110" font-family="JetBrains Mono,monospace" font-size="9" fill="rgba(245,242,236,0.6)" text-anchor="middle" letter-spacing="1.2">CAGR ~41%</text>
+            </g>
+          </svg>
+        </div>
+        <div class="source-note">FBI IC3 Annual Reports 2020–2024 · CFA underreporting analysis 2024</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 3 — THE STORY (what actually happens)
+     ============================================================ -->
+<section id="s3" class="slide dark-bg" data-slide="03">
+  <div class="slide-num"><span class="num">03</span> · What it looks like</div>
+  <div class="wrap">
+    <div class="kicker reveal">Yes — and here's what happens.</div>
+    <h1 class="title reveal d1">
+      The fraud lands at <em style="color: var(--eez-green);">9:02 AM.</em><br/>
+      The user finds out <em style="color: var(--eez-orange);">24 hours later.</em>
+    </h1>
+
+    <div class="story-grid">
+      <div class="reveal d2">
+        <div class="story-thread">
+          <div class="story-time-band">Tuesday · 9:21 AM</div>
+          <div class="story-msg me">All 15 codes sent. Let me know if you need anything else.<div class="when">9:21 AM</div></div>
+
+          <div class="story-time-band">Tuesday · 2:47 PM</div>
+          <div class="story-msg me">Hi Karan, just checking in — please confirm receipt.<div class="when">2:47 PM</div></div>
+
+          <div class="story-time-band">Tuesday · 6:12 PM</div>
+          <div class="story-msg me">Hope the call went well. Reimbursement details?<div class="when">6:12 PM</div></div>
+
+          <div class="story-silence">No reply.<br/>Tuesday ends. Wednesday begins.</div>
+
+          <div class="story-time-band">Wednesday · 9:12 AM</div>
+          <div class="story-msg hr">
+            <span class="from">HR · Priya Nair</span>
+            Karan just forwarded me your messages. He never sent you that text. It looks like a <span class="word-phishing">phishing attempt</span>. I'm so sorry. Are you okay?
+            <div class="when">9:12 AM</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="lead reveal d3" style="color: rgba(245,242,236,0.85);">
+          The fraud that is growing fastest is not technical. <em>It is social.</em>
+        </p>
+        <p class="body reveal d4" style="color: rgba(245,242,236,0.7); margin-top: 1.5rem;">
+          Phishing. Fake job offers. Impersonation of trusted contacts. Investment fraud. Romance scams. These don't start inside a financial institution's systems — they start in a text message, a DM, an email.
+        </p>
+        <p class="body reveal d5" style="color: rgba(245,242,236,0.7); margin-top: 1rem;">
+          <strong style="color: var(--eez-cream);">Environments banks have no visibility into and no control over.</strong> The user encounters the fraud before the bank ever sees it. And the user, in that moment, is completely alone.
+        </p>
+
+        <div class="story-cost-grid">
+          <div class="story-cost-item reveal d5">
+            <div class="who">User · 24 hrs</div>
+            <div class="what">Lost $750. Lost trust in a banking system that didn't catch it.</div>
+          </div>
+          <div class="story-cost-item bank reveal d6">
+            <div class="who">Bank · ongoing</div>
+            <div class="what">Support call. Possible reimbursement. Lost user. <strong style="color: var(--eez-cream);">Zero learning loop.</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 4 — COST TO BANKS (the multiplier)
+     ============================================================ -->
+<section id="s4" class="slide" data-slide="04">
+  <div class="slide-num"><span class="num">04</span> · The hidden P&amp;L</div>
+  <div class="wrap">
+    <div class="kicker reveal">Yes — and the bank pays more than the user.</div>
+    <h1 class="title reveal d1">
+      Every <em>$1 of fraud</em> costs<br/>the bank <em style="color: var(--eez-orange);">$5.75.</em>
+    </h1>
+
+    <div class="s4-layout">
+      <div>
+        <p class="body reveal d2">
+          When a customer is defrauded, the dollar lost is just the visible piece. The bank absorbs <strong>support tickets, dispute investigation, compliance reporting, remediation, customer reimbursement, and the long-tail cost of churn.</strong>
+        </p>
+        <p class="body reveal d3" style="margin-top: 1rem;">
+          LexisNexis Risk Solutions calculates this multiplier directly: for every $1 of fraud loss, US financial institutions absorb <strong>$5.75 in total operational impact</strong>.
+        </p>
+        <div class="source-note reveal d4">Source · LexisNexis Risk Solutions True Cost of Fraud Study, 2024</div>
+      </div>
+
+      <div class="reveal d3">
+        <div class="multiplier-viz">
+          <svg viewBox="0 0 540 380" xmlns="http://www.w3.org/2000/svg">
+            <text x="0" y="20" font-family="Montserrat,sans-serif" font-size="13" font-weight="700" fill="#131333">Where the $5.75 goes</text>
+            <text x="0" y="38" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" letter-spacing="1.2">PER $1 OF FRAUD LOSS · US FINANCIAL INSTITUTIONS</text>
+
+            <!-- Stacked horizontal bar -->
+            <g transform="translate(0,80)">
+              <!-- Direct loss $1 -->
+              <rect class="chart-bar-anim" x="0" y="0" width="78" height="62" fill="#FB6F3A" style="transform-origin: left;"/>
+              <text x="39" y="38" font-family="Montserrat,sans-serif" font-size="13" font-weight="800" fill="#F5F2EC" text-anchor="middle">$1.00</text>
+              <text x="39" y="80" font-family="JetBrains Mono,monospace" font-size="9" fill="#FB6F3A" text-anchor="middle" font-weight="700">DIRECT LOSS</text>
+
+              <!-- Reimbursement -->
+              <rect class="chart-bar-anim" x="78" y="0" width="105" height="62" fill="#5957F0" opacity="0.85" style="transform-origin: left;"/>
+              <text x="130" y="38" font-family="Montserrat,sans-serif" font-size="12" font-weight="700" fill="#F5F2EC" text-anchor="middle">$1.34</text>
+              <text x="130" y="80" font-family="JetBrains Mono,monospace" font-size="9" fill="#5957F0" text-anchor="middle" font-weight="700">REIMBURSE</text>
+
+              <!-- Investigation/dispute -->
+              <rect class="chart-bar-anim" x="183" y="0" width="98" height="62" fill="#5957F0" opacity="0.65" style="transform-origin: left;"/>
+              <text x="232" y="38" font-family="Montserrat,sans-serif" font-size="12" font-weight="700" fill="#F5F2EC" text-anchor="middle">$1.26</text>
+              <text x="232" y="80" font-family="JetBrains Mono,monospace" font-size="9" fill="#5957F0" text-anchor="middle" opacity="0.85" font-weight="700">DISPUTE OPS</text>
+
+              <!-- Compliance/legal -->
+              <rect class="chart-bar-anim" x="281" y="0" width="74" height="62" fill="#5957F0" opacity="0.5" style="transform-origin: left;"/>
+              <text x="318" y="38" font-family="Montserrat,sans-serif" font-size="11" font-weight="700" fill="#F5F2EC" text-anchor="middle">$0.95</text>
+              <text x="318" y="80" font-family="JetBrains Mono,monospace" font-size="9" fill="#5957F0" text-anchor="middle" opacity="0.7" font-weight="700">COMPLIANCE</text>
+
+              <!-- Customer support -->
+              <rect class="chart-bar-anim" x="355" y="0" width="58" height="62" fill="#5957F0" opacity="0.4" style="transform-origin: left;"/>
+              <text x="384" y="38" font-family="Montserrat,sans-serif" font-size="11" font-weight="700" fill="#F5F2EC" text-anchor="middle">$0.74</text>
+              <text x="384" y="80" font-family="JetBrains Mono,monospace" font-size="9" fill="#5957F0" text-anchor="middle" opacity="0.6" font-weight="700">SUPPORT</text>
+
+              <!-- Remediation -->
+              <rect class="chart-bar-anim" x="413" y="0" width="36" height="62" fill="#5957F0" opacity="0.3" style="transform-origin: left;"/>
+              <text x="431" y="38" font-family="Montserrat,sans-serif" font-size="10" font-weight="700" fill="#F5F2EC" text-anchor="middle">$0.46</text>
+              <text x="431" y="80" font-family="JetBrains Mono,monospace" font-size="8" fill="#5957F0" text-anchor="middle" opacity="0.5" font-weight="700">REMED</text>
+            </g>
+
+            <!-- Total bracket -->
+            <g class="chart-label-fade" transform="translate(0, 200)">
+              <line x1="0" y1="0" x2="449" y2="0" stroke="#131333" stroke-width="1.5"/>
+              <line x1="0" y1="0" x2="0" y2="-8" stroke="#131333" stroke-width="1.5"/>
+              <line x1="449" y1="0" x2="449" y2="-8" stroke="#131333" stroke-width="1.5"/>
+              <text x="225" y="30" font-family="DM Serif Display,serif" font-size="34" fill="#131333" text-anchor="middle">$5.75 total cost</text>
+              <text x="225" y="56" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" text-anchor="middle" letter-spacing="2">PER $1 OF FRAUD ABSORBED BY THE BANK</text>
+            </g>
+
+            <!-- Annotation arrow -->
+            <g class="chart-label-fade" transform="translate(0, 290)">
+              <text x="225" y="0" font-family="DM Serif Display,serif" font-style="italic" font-size="16" fill="#5957F0" text-anchor="middle">The visible loss is 17% of the real cost.</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="cost-impact-grid">
+      <div class="cost-impact reveal d4">
+        <div class="ci-num orange">3.2M</div>
+        <div class="ci-lbl">US fraud cases · 2024</div>
+        <div class="ci-desc">FBI IC3 + FTC combined. Each one runs through a bank's ops stack.</div>
+      </div>
+      <div class="cost-impact reveal d5">
+        <div class="ci-num">~30%</div>
+        <div class="ci-lbl">Post-fraud churn rate</div>
+        <div class="ci-desc">Customers who experience fraud are 3× more likely to switch banks within 12 months.</div>
+      </div>
+      <div class="cost-impact reveal d6">
+        <div class="ci-num">$95B+</div>
+        <div class="ci-lbl">Annual US bank-side cost</div>
+        <div class="ci-desc">$16.6B reported losses × 5.75 multiplier = ~$95B in absorbed operational cost.</div>
+      </div>
+    </div>
+    <div class="source-note">Sources · LexisNexis True Cost of Fraud Study 2024 · J.D. Power Banking Satisfaction Study · FBI IC3 2024</div>
+  </div>
+</section>
+
+<style>
+/* Slide 5 — CURRENT SYSTEMS REACTIVE */
+#s5 { background: var(--eez-cream); }
+.flow-diagram {
+  margin-top: 3rem;
+  position: relative;
+  padding: 4rem 0 3rem;
+}
+.flow-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr) 0.4fr;
+  gap: 4px;
+  position: relative;
+  align-items: center;
+}
+.flow-step {
+  background: var(--eez-cream);
+  border: 1px solid var(--line);
+  padding: 18px 14px;
+  border-radius: 8px;
+  text-align: center;
+  position: relative;
+}
+.flow-step .step-n {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--mute);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.flow-step .step-t {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+}
+.flow-step .step-when {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+.flow-step.fraud {
+  background: var(--alarm);
+  color: var(--eez-cream);
+  border-color: var(--alarm);
+}
+.flow-step.fraud .step-n { color: rgba(245,242,236,0.6); }
+.flow-step.fraud .step-t { color: var(--eez-cream); }
+.flow-step.fraud .step-when { color: rgba(245,242,236,0.7); }
+.flow-arrow {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--mute);
+  font-size: 14px;
+  align-self: center;
+}
+
+.flow-zones {
+  display: grid;
+  grid-template-columns: 1fr 4fr;
+  gap: 4px;
+  margin-top: 14px;
+}
+.flow-zone {
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 700;
+  text-align: center;
+}
+.flow-zone.gap {
+  background: rgba(255,59,48,0.1);
+  border: 1.5px dashed var(--alarm);
+  color: var(--alarm);
+}
+.flow-zone.bank {
+  background: rgba(89,87,240,0.08);
+  border: 1px solid rgba(89,87,240,0.3);
+  color: var(--eez-purple);
+}
+
+.gap-callout {
+  margin-top: 2.5rem;
+  padding: 24px 28px;
+  background: var(--eez-dark);
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.gap-callout .gc-num {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 64px;
+  line-height: 0.9;
+  color: var(--alarm);
+}
+.gap-callout .gc-text {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--eez-cream);
+}
+.gap-callout .gc-text strong { color: var(--eez-green); }
+
+@media (max-width: 900px) {
+  .flow-strip { grid-template-columns: 1fr; }
+  .flow-arrow { display: none; }
+  .flow-step { padding: 14px; }
+  .flow-zones { display: none; }
+}
+
+/* Slide 6 — TARGET WEDGE */
+#s6 { background: var(--eez-cream); }
+.wedge-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 5vw;
+  align-items: center;
+  margin-top: 2.5rem;
+}
+.fintech-bar-chart {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.fintech-bar-chart svg { width: 100%; height: auto; overflow: visible; }
+
+.wedge-cta {
+  background: var(--eez-dark);
+  color: var(--eez-cream);
+  padding: 24px 28px;
+  border-radius: 16px;
+  margin-top: 2rem;
+  position: relative;
+}
+.wedge-cta .wc-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: var(--eez-green);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: block;
+}
+.wedge-cta .wc-text {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--eez-cream);
+}
+.wedge-cta .wc-text em {
+  color: var(--eez-green);
+  font-style: italic;
+}
+
+.demo-trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 2rem;
+}
+.demo-stat {
+  padding: 14px 16px;
+  background: rgba(89,87,240,0.05);
+  border-radius: 10px;
+}
+.demo-stat .ds-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--eez-purple);
+  margin-bottom: 4px;
+}
+.demo-stat .ds-num.orange { color: var(--eez-orange); }
+.demo-stat .ds-lbl {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.demo-stat .ds-desc {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 900px) {
+  .wedge-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .demo-trio { grid-template-columns: 1fr; }
+}
+
+/* Slide 7 — PRODUCT OVERVIEW */
+#s7 {
+  background: var(--eez-purple);
+  color: var(--eez-cream);
+}
+.product-arch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5vw;
+  align-items: center;
+  margin-top: 2.5rem;
+}
+.arch-diagram {
+  background: rgba(245,242,236,0.06);
+  border-radius: 18px;
+  padding: 28px 24px;
+  position: relative;
+}
+.arch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.arch-row:last-child { margin-bottom: 0; }
+.arch-pill {
+  flex: 1;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  background: rgba(245,242,236,0.1);
+  color: var(--eez-cream);
+  border: 1px solid rgba(245,242,236,0.2);
+}
+.arch-pill.user {
+  background: rgba(245,242,236,0.15);
+  color: var(--eez-cream);
+}
+.arch-pill.eez {
+  background: var(--eez-orange);
+  color: var(--eez-dark);
+  font-weight: 800;
+  box-shadow: 0 0 0 4px rgba(251,111,58,0.15), 0 8px 24px rgba(251,111,58,0.3);
+}
+.arch-pill.bank {
+  background: rgba(245,242,236,0.15);
+  color: var(--eez-cream);
+}
+.arch-arrow-down {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--eez-green);
+  font-size: 18px;
+  margin: -8px 0;
+  opacity: 0.7;
+}
+
+.arch-eez-detail {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+  padding: 14px;
+  background: rgba(245,242,236,0.04);
+  border-radius: 10px;
+}
+.arch-eez-detail .ed {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--eez-green);
+  text-align: center;
+  font-weight: 700;
+  padding: 4px;
+}
+
+.three-points {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 1.5rem;
+}
+.three-point {
+  padding: 14px 18px;
+  background: rgba(245,242,236,0.06);
+  border-radius: 12px;
+  border-left: 3px solid var(--eez-green);
+}
+.three-point .tp-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: var(--eez-green);
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.three-point .tp-body {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--eez-cream);
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .product-arch { grid-template-columns: 1fr; gap: 3rem; }
+  .arch-eez-detail { grid-template-columns: 1fr 1fr; }
+}
+
+/* Slide 8 — FOUR-FEATURE STACK */
+#s8 { background: var(--eez-cream); }
+.feature-stack {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-top: 2.5rem;
+}
+.feature-card {
+  background: var(--eez-cream);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px 24px;
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.feature-card.dark {
+  background: var(--eez-dark);
+  border-color: var(--eez-dark);
+}
+.feature-card .feat-num {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 36px;
+  color: var(--eez-orange);
+  line-height: 1;
+}
+.feature-card.dark .feat-num { color: var(--eez-green); }
+.feature-card .feat-when {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--eez-purple);
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.feature-card.dark .feat-when { color: var(--eez-green); }
+.feature-card .feat-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 24px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-bottom: 8px;
+  line-height: 1.05;
+}
+.feature-card.dark .feat-title { color: var(--eez-cream); }
+.feature-card .feat-desc {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+.feature-card.dark .feat-desc { color: rgba(245,242,236,0.7); }
+.feature-card .feat-roi {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--eez-orange);
+  background: rgba(251,111,58,0.08);
+  padding: 8px 12px;
+  border-radius: 8px;
+  letter-spacing: -0.005em;
+  display: inline-block;
+}
+.feature-card.dark .feat-roi {
+  background: rgba(196,239,111,0.1);
+  color: var(--eez-green);
+}
+
+@media (max-width: 900px) {
+  .feature-stack { grid-template-columns: 1fr; }
+}
+
+</style>
+
+<!-- ============================================================
+     SLIDE 5 — CURRENT SYSTEMS ARE REACTIVE
+     ============================================================ -->
+<section id="s5" class="slide" data-slide="05">
+  <div class="slide-num"><span class="num">05</span> · The structural gap</div>
+  <div class="wrap">
+    <div class="kicker reveal">Yes — and the system has a hole.</div>
+    <h1 class="title reveal d1">
+      Banks see fraud <em>after</em> it happens.<br/>
+      The damage is already done.
+    </h1>
+    <p class="body reveal d2" style="max-width: 64ch;">
+      Today's fraud-protection stack is built around the transaction. It detects suspicious activity, freezes accounts, processes disputes, and reimburses losses. It does all of this <strong>after the user has already acted.</strong>
+    </p>
+
+    <div class="reveal d3">
+      <div class="flow-diagram">
+        <div class="flow-strip">
+          <div class="flow-step fraud">
+            <div class="step-n">Step 1</div>
+            <div class="step-t">User receives fraud</div>
+            <div class="step-when">Outside bank</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step fraud">
+            <div class="step-n">Step 2</div>
+            <div class="step-t">User acts on it</div>
+            <div class="step-when">Outside bank</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="step-n">Step 3</div>
+            <div class="step-t">Transaction</div>
+            <div class="step-when">Bank sees</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="step-n">Step 4</div>
+            <div class="step-t">Detection</div>
+            <div class="step-when">Hours–days later</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="step-n">Step 5</div>
+            <div class="step-t">Dispute &amp; resolve</div>
+            <div class="step-when">Weeks later</div>
+          </div>
+        </div>
+        <div class="flow-zones">
+          <div class="flow-zone gap">↑ No intervention layer</div>
+          <div class="flow-zone bank">Bank's existing fraud stack</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gap-callout reveal d4">
+      <div class="gc-num">↑</div>
+      <div class="gc-text">
+        The fraud is decided in <strong>steps 1–2</strong> — in a text message, a DM, an email — environments banks have <strong>no visibility into and no control over.</strong> By step 3, the user has already paid.
+      </div>
+    </div>
+
+    <div class="source-note">Source · Industry analysis · LexisNexis Risk Solutions · ACI Worldwide Real-Time Payments Tracker 2024</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 6 — TARGET WEDGE
+     ============================================================ -->
+<section id="s6" class="slide" data-slide="06">
+  <div class="slide-num"><span class="num">06</span> · The entry wedge</div>
+  <div class="wrap">
+    <div class="kicker reveal">Yes — and we know exactly where to start.</div>
+    <h1 class="title reveal d1">
+      We enter through the <em>hardest case.</em><br/>
+      What we build scales <em>to everyone.</em>
+    </h1>
+    <p class="body reveal d2" style="max-width: 64ch;">
+      Young adults (18–29) are the most digitally exposed, the most fintech-active, and the most fraud-vulnerable customer segment in US banking. They're also the lowest-loyalty segment — the most expensive to lose, the hardest to win back. <strong>Building for them sets the bar.</strong>
+    </p>
+
+    <div class="wedge-grid">
+      <div class="reveal d3">
+        <div class="fintech-bar-chart">
+          <svg viewBox="0 0 540 380" xmlns="http://www.w3.org/2000/svg">
+            <text x="0" y="20" font-family="Montserrat,sans-serif" font-size="13" font-weight="700" fill="#131333">Fintech as primary financial account · by age group</text>
+            <text x="0" y="38" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" letter-spacing="1.2">SOURCE · EY 2024 NEXTWAVE CONSUMER BANKING SURVEY</text>
+
+            <!-- Vertical scale -->
+            <line x1="100" y1="80" x2="540" y2="80" stroke="rgba(19,19,51,0.04)"/>
+            <line x1="100" y1="140" x2="540" y2="140" stroke="rgba(19,19,51,0.04)"/>
+            <line x1="100" y1="200" x2="540" y2="200" stroke="rgba(19,19,51,0.04)"/>
+            <line x1="100" y1="260" x2="540" y2="260" stroke="rgba(19,19,51,0.04)"/>
+            <line x1="100" y1="320" x2="540" y2="320" stroke="rgba(19,19,51,0.12)"/>
+
+            <text x="95" y="324" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#a5a09a" text-anchor="end">0%</text>
+            <text x="95" y="264" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#a5a09a" text-anchor="end">15%</text>
+            <text x="95" y="204" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#a5a09a" text-anchor="end">30%</text>
+            <text x="95" y="144" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#a5a09a" text-anchor="end">45%</text>
+            <text x="95" y="84" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#a5a09a" text-anchor="end">60%</text>
+
+            <!-- Horizontal bars: 18-29: 47%, 30-44: 32%, 45-59: 18%, 60+: 8% -->
+            <!-- height of bar group based on % -->
+            <rect class="chart-bar-anim" x="120" y="132" width="80" height="188" fill="#FB6F3A"/>
+            <text x="160" y="124" font-family="DM Serif Display,serif" font-size="22" fill="#FB6F3A" text-anchor="middle">47%</text>
+            <text x="160" y="345" font-family="JetBrains Mono,monospace" font-size="10" fill="#FB6F3A" text-anchor="middle" font-weight="700" letter-spacing="1">18–29</text>
+            <text x="160" y="362" font-family="JetBrains Mono,monospace" font-size="8" fill="#5e5b54" text-anchor="middle" letter-spacing="1">GEN Z + MILLENNIAL</text>
+
+            <rect class="chart-bar-anim" x="220" y="192" width="80" height="128" fill="#5957F0" opacity="0.7"/>
+            <text x="260" y="184" font-family="Montserrat,sans-serif" font-weight="700" font-size="16" fill="#5957F0" text-anchor="middle">32%</text>
+            <text x="260" y="345" font-family="JetBrains Mono,monospace" font-size="10" fill="#5e5b54" text-anchor="middle" letter-spacing="1">30–44</text>
+
+            <rect class="chart-bar-anim" x="320" y="248" width="80" height="72" fill="#5957F0" opacity="0.5"/>
+            <text x="360" y="240" font-family="Montserrat,sans-serif" font-weight="700" font-size="16" fill="#5957F0" text-anchor="middle" opacity="0.85">18%</text>
+            <text x="360" y="345" font-family="JetBrains Mono,monospace" font-size="10" fill="#5e5b54" text-anchor="middle" letter-spacing="1">45–59</text>
+
+            <rect class="chart-bar-anim" x="420" y="288" width="80" height="32" fill="#5957F0" opacity="0.3"/>
+            <text x="460" y="280" font-family="Montserrat,sans-serif" font-weight="700" font-size="16" fill="#5957F0" text-anchor="middle" opacity="0.6">8%</text>
+            <text x="460" y="345" font-family="JetBrains Mono,monospace" font-size="10" fill="#5e5b54" text-anchor="middle" letter-spacing="1">60+</text>
+          </svg>
+        </div>
+      </div>
+
+      <div>
+        <div class="demo-trio">
+          <div class="demo-stat reveal d3">
+            <div class="ds-num orange">3×</div>
+            <div class="ds-lbl">More likely to be defrauded</div>
+            <div class="ds-desc">18–29 vs 60+ · BBB Institute Risk Report</div>
+          </div>
+          <div class="demo-stat reveal d4">
+            <div class="ds-num">68M</div>
+            <div class="ds-lbl">US Gen Z population</div>
+            <div class="ds-desc">Entering financial life now · Pew 2024</div>
+          </div>
+          <div class="demo-stat reveal d5">
+            <div class="ds-num orange">2.4×</div>
+            <div class="ds-lbl">Switching rate</div>
+            <div class="ds-desc">Gen Z vs Boomers, last 24 months · J.D. Power</div>
+          </div>
+        </div>
+
+        <div class="wedge-cta reveal d5">
+          <div class="wc-tag">The play</div>
+          <div class="wc-text">
+            We were built with <em>young adults in mind.</em> What we shipped serves <em>everyone.</em><br/>The product translates directly to broader bank populations — same architecture, wider deployment.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-note">Sources · EY 2024 NextWave Consumer Banking Survey · BBB Institute · J.D. Power 2024 US Banking Satisfaction · Pew Research 2024</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 7 — PRODUCT OVERVIEW
+     ============================================================ -->
+<section id="s7" class="slide dark-bg" data-slide="07">
+  <div class="slide-num"><span class="num">07</span> · The product</div>
+  <div class="wrap">
+    <div class="kicker reveal">Yes — and here's what fills the gap.</div>
+    <h1 class="title reveal d1">
+      eez. is a <em style="color: var(--eez-green);">pre-transaction layer</em><br/>
+      that lives where fraud actually <em style="color: var(--eez-orange);">begins.</em>
+    </h1>
+    <p class="body reveal d2" style="max-width: 64ch;">
+      Before the user clicks the link, before they send the codes, before the transaction ever reaches the bank — eez. checks. It runs as a behavioral and verification layer the user can call on, and a continuous signal stream the bank can plug into.
+    </p>
+
+    <div class="product-arch">
+      <div class="reveal d3">
+        <div class="arch-diagram">
+          <div class="arch-row">
+            <div class="arch-pill user">User receives suspicious message</div>
+          </div>
+          <div class="arch-arrow-down">↓</div>
+          <div class="arch-row">
+            <div class="arch-pill eez">eez. layer · pre-transaction check</div>
+          </div>
+          <div class="arch-eez-detail">
+            <div class="ed">SCORE</div>
+            <div class="ed">DETECT</div>
+            <div class="ed">SOS</div>
+            <div class="ed">RADAR</div>
+          </div>
+          <div class="arch-arrow-down">↓</div>
+          <div class="arch-row">
+            <div class="arch-pill bank">Bank · informed transaction or block</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="three-points">
+          <div class="three-point reveal d3">
+            <div class="tp-tag">For the user</div>
+            <div class="tp-body">A real-time check on the message, link, or request — before they act.</div>
+          </div>
+          <div class="three-point reveal d4">
+            <div class="tp-tag">For the bank</div>
+            <div class="tp-body">Behavioral risk signals from outside the transaction — pre-transaction visibility, finally.</div>
+          </div>
+          <div class="three-point reveal d5">
+            <div class="tp-tag">For both</div>
+            <div class="tp-body">A continuous feedback loop. Each event sharpens the score. Each score sharpens the protection.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 8 — FOUR-FEATURE STACK
+     ============================================================ -->
+<section id="s8" class="slide" data-slide="08">
+  <div class="slide-num"><span class="num">08</span> · Four features · before, during, after</div>
+  <div class="wrap">
+    <div class="kicker reveal">Yes — and it's a complete stack.</div>
+    <h1 class="title reveal d1">
+      One product. <em>Four moments.</em><br/>Bank P&amp;L impact at every step.
+    </h1>
+
+    <div class="feature-stack">
+      <div class="feature-card reveal d2">
+        <div class="feat-num">01</div>
+        <div>
+          <div class="feat-when">Acquisition · awareness</div>
+          <div class="feat-title">Leakability Score</div>
+          <div class="feat-desc">A 10-question UI-based survey across five behavioral buckets — Impulse, Habits, Social Pressure, Verification, Response Style. Outputs a 0–100 score that personalizes risk education for each user. <strong>The acquisition front door.</strong></div>
+          <div class="feat-roi">Bank ROI · Customer onboarding asset · improves engagement, reduces dormancy</div>
+        </div>
+      </div>
+
+      <div class="feature-card reveal d3">
+        <div class="feat-num">02</div>
+        <div>
+          <div class="feat-when">In the moment · before</div>
+          <div class="feat-title">Fraud Detector</div>
+          <div class="feat-desc">User uploads a screenshot of any suspicious text, email, or payment request. Detector flags exact verification steps before they act. AI-vision pattern matching against a live threat index.</div>
+          <div class="feat-roi">Bank ROI · Avoids the fraud at the source · multiplier savings of 5.75× per case</div>
+        </div>
+      </div>
+
+      <div class="feature-card dark reveal d4">
+        <div class="feat-num">03</div>
+        <div>
+          <div class="feat-when">In the moment · crisis</div>
+          <div class="feat-title">SOS</div>
+          <div class="feat-desc">If fraud has already landed, SOS surfaces a streamlined checklist: who to call, in what order, tagged federal / NGO / private. Plus emotional-resilience resources — because recovery isn't just financial.</div>
+          <div class="feat-roi">Bank ROI · Reduces support load · faster reporting cycle · regulatory compliance asset</div>
+        </div>
+      </div>
+
+      <div class="feature-card reveal d5">
+        <div class="feat-num">04</div>
+        <div>
+          <div class="feat-when">After · community signal</div>
+          <div class="feat-title">Radar</div>
+          <div class="feat-desc">Geotagged community-reported fraud map. Same logic as Citizen — by the community, for the community. Spot patterns before they reach you.</div>
+          <div class="feat-roi">Bank ROI · Continuous risk-pattern feedback into the bank's own fraud models</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-note" style="margin-top: 2rem;">All features are live in prototype · pilot-ready · iOS + Android native, with API surface for bank integration.</div>
+  </div>
+</section>
+
+<style>
+/* Slide 9 — DEFENSIBILITY */
+#s9 { background: var(--eez-cream); }
+.def-table {
+  margin-top: 2.5rem;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: var(--eez-cream);
+}
+.def-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1.4fr;
+  border-bottom: 1px solid var(--line);
+}
+.def-row:last-child { border-bottom: 0; }
+.def-row .def-cell {
+  padding: 18px 24px;
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.def-row.head .def-cell {
+  background: var(--eez-dark);
+  color: var(--eez-cream);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 14px 24px;
+}
+.def-row.head .def-cell.eez { color: var(--eez-green); }
+.def-row .def-cell:first-child {
+  font-weight: 700;
+  background: rgba(89,87,240,0.04);
+  font-family: 'DM Serif Display', serif;
+  font-size: 17px;
+  font-style: italic;
+  color: var(--ink);
+  letter-spacing: -0.005em;
+}
+.def-row .def-cell.bank { color: var(--ink-soft); }
+.def-row .def-cell.eez { background: rgba(196,239,111,0.18); color: var(--ink); font-weight: 600; }
+
+.def-summary {
+  margin-top: 2.5rem;
+  padding: 22px 28px;
+  background: var(--eez-dark);
+  color: var(--eez-cream);
+  border-radius: 14px;
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.4;
+}
+.def-summary em {
+  color: var(--eez-green);
+  font-style: italic;
+}
+
+@media (max-width: 900px) {
+  .def-row { grid-template-columns: 1fr; }
+  .def-row.head { display: none; }
+  .def-row .def-cell:first-child { background: var(--eez-purple); color: var(--eez-cream); }
+  .def-row .def-cell::before {
+    content: attr(data-label);
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--mute);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+}
+
+/* Slide 10 — UNIT ECONOMICS */
+#s10 {
+  background: var(--eez-dark);
+  color: var(--eez-cream);
+}
+.unit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4vw;
+  align-items: center;
+  margin-top: 2.5rem;
+}
+.unit-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.unit-row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(245,242,236,0.1);
+}
+.unit-row:last-child { border-bottom: 0; }
+.unit-row .ur-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 44px;
+  line-height: 1;
+  color: var(--eez-cream);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.unit-row .ur-num.orange { color: var(--eez-orange); }
+.unit-row .ur-num.green { color: var(--eez-green); }
+.unit-row .ur-lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: rgba(245,242,236,0.55);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.unit-row .ur-desc {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 13px;
+  color: rgba(245,242,236,0.78);
+  line-height: 1.45;
+}
+
+.scale-card {
+  background: rgba(245,242,236,0.06);
+  border: 1px solid rgba(245,242,236,0.15);
+  border-radius: 18px;
+  padding: 28px 30px;
+}
+.scale-card .sc-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--eez-green);
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.scale-card .sc-headline {
+  font-family: 'DM Serif Display', serif;
+  font-size: 30px;
+  line-height: 1.15;
+  color: var(--eez-cream);
+  margin-bottom: 16px;
+  letter-spacing: -0.01em;
+}
+.scale-card .sc-headline em { color: var(--eez-green); font-style: italic; }
+.scale-card .sc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.scale-card .sr {
+  display: grid;
+  grid-template-columns: 100px 1fr 110px;
+  gap: 12px;
+  align-items: center;
+}
+.scale-card .sr .sr-name {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--eez-cream);
+}
+.scale-card .sr .sr-bar {
+  height: 8px;
+  background: rgba(245,242,236,0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.scale-card .sr .sr-bar .fill {
+  height: 100%;
+  border-radius: 4px;
+  width: 0;
+  transition: width 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.in .scale-card .sr .sr-bar .fill { width: var(--w, 0); }
+.scale-card .sr.bear .sr-bar .fill { background: rgba(245,242,236,0.4); }
+.scale-card .sr.base .sr-bar .fill { background: var(--eez-green); }
+.scale-card .sr.bull .sr-bar .fill { background: var(--eez-orange); }
+.scale-card .sr .sr-amt {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  color: var(--eez-cream);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.scale-card .sr.base .sr-amt { color: var(--eez-green); }
+.scale-card .sr.bull .sr-amt { color: var(--eez-orange); }
+
+.scale-foot {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 13px;
+  color: rgba(245,242,236,0.7);
+  line-height: 1.5;
+  font-style: italic;
+}
+.scale-foot strong { color: var(--eez-green); font-style: normal; }
+
+@media (max-width: 900px) {
+  .unit-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .unit-row { grid-template-columns: 1fr; gap: 12px; }
+}
+
+/* Slide 11 — TAM/SAM/SOM */
+#s11 { background: var(--eez-cream); }
+.market-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 5vw;
+  align-items: center;
+  margin-top: 2.5rem;
+}
+.tam-rings {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 440px;
+  margin: 0 auto;
+}
+.tam-ring {
+  position: absolute;
+  border-radius: 50%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.tam-ring.tam {
+  inset: 0;
+  background: rgba(89,87,240,0.1);
+  border: 1px solid rgba(89,87,240,0.3);
+  color: var(--eez-purple);
+}
+.tam-ring.sam {
+  inset: 14%;
+  background: rgba(89,87,240,0.18);
+  border: 1px solid rgba(89,87,240,0.5);
+  color: var(--eez-purple-deep);
+}
+.tam-ring.som {
+  inset: 32%;
+  background: var(--eez-orange);
+  border: 0;
+  color: var(--eez-cream);
+  box-shadow: 0 0 60px rgba(251,111,58,0.4);
+}
+.tam-ring .tr-val {
+  display: block;
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  margin-top: 4px;
+  text-transform: none;
+}
+.tam-ring.som .tr-val { font-size: 22px; color: var(--eez-cream); font-weight: 400; }
+
+.market-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.market-card {
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.market-card.som {
+  background: var(--eez-orange);
+  border-color: var(--eez-orange);
+  color: var(--eez-cream);
+}
+.market-card .mc-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: var(--eez-purple);
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.market-card.som .mc-tag { color: rgba(245,242,236,0.85); }
+.market-card .mc-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.market-card.som .mc-num { color: var(--eez-cream); }
+.market-card .mc-title {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.market-card.som .mc-title { color: var(--eez-cream); }
+.market-card .mc-desc {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.market-card.som .mc-desc { color: rgba(245,242,236,0.85); }
+
+.adjacent-row {
+  margin-top: 1rem;
+  padding: 14px 18px;
+  border: 1px dashed var(--eez-purple);
+  border-radius: 10px;
+}
+.adjacent-row .ar-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: var(--eez-purple);
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.adjacent-row .ar-text {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.adjacent-row .ar-text strong { color: var(--ink); }
+
+@media (max-width: 900px) {
+  .market-grid { grid-template-columns: 1fr; gap: 3rem; }
+}
+
+/* Slide 12 — TRAJECTORY */
+#s12 { background: var(--eez-cream); }
+.traj-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 5vw;
+  align-items: center;
+  margin-top: 2.5rem;
+}
+.rev-curve-wrap {
+  width: 100%;
+  max-width: 580px;
+  margin: 0 auto;
+}
+.rev-curve-wrap svg { width: 100%; height: auto; overflow: visible; }
+.curve-line-anim {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  transition: stroke-dashoffset 2.5s cubic-bezier(0.25, 0.8, 0.4, 1) 0.4s;
+}
+.in .curve-line-anim { stroke-dashoffset: 0; }
+.curve-area-anim {
+  opacity: 0;
+  transition: opacity 1.5s ease 1s;
+}
+.in .curve-area-anim { opacity: 1; }
+
+.phase-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.phase-row {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 16px;
+  padding: 14px 16px;
+  background: rgba(89,87,240,0.04);
+  border-radius: 10px;
+  border-left: 3px solid var(--eez-purple);
+}
+.phase-row .pr-yr {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: var(--eez-orange);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-style: italic;
+}
+.phase-row .pr-yr-l {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--mute);
+  letter-spacing: 0.15em;
+  display: block;
+  margin-top: 4px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.phase-row .pr-title {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 4px;
+  letter-spacing: -0.005em;
+}
+.phase-row .pr-body {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.hyp-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(251,111,58,0.12);
+  color: var(--eez-orange);
+  border-radius: 100px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 1.4rem;
+}
+.hyp-flag::before { content: "⚠"; }
+
+.traj-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--line);
+  padding-top: 2rem;
+}
+.traj-stat {
+  padding: 12px 14px;
+  background: rgba(196,239,111,0.2);
+  border-radius: 10px;
+}
+.traj-stat .ts-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: var(--ink);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.traj-stat .ts-num.orange { color: var(--eez-orange); }
+.traj-stat .ts-lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--ink-soft);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@media (max-width: 900px) {
+  .traj-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .traj-summary { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Slide 13 — THE ASK */
+#s13 {
+  background: var(--eez-dark);
+  color: var(--eez-cream);
+  position: relative;
+}
+#s13::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(196,239,111,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(196,239,111,0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, black 50%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 50%, transparent 90%);
+}
+.ask-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 2.5rem;
+}
+.ask-card {
+  background: rgba(245,242,236,0.06);
+  border: 1px solid rgba(245,242,236,0.15);
+  border-radius: 16px;
+  padding: 22px 22px;
+}
+.ask-card .ask-icon {
+  width: 36px; height: 36px;
+  background: var(--eez-orange);
+  color: var(--eez-dark);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 20px;
+  margin-bottom: 14px;
+}
+.ask-card .ask-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: var(--eez-green);
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.ask-card .ask-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  color: var(--eez-cream);
+  margin-bottom: 8px;
+  line-height: 1.15;
+}
+.ask-card .ask-body {
+  font-family: 'Gotham', 'Montserrat', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(245,242,236,0.78);
+}
+
+.ask-open {
+  margin-top: 2rem;
+  padding: 18px 22px;
+  background: var(--eez-green);
+  color: var(--eez-dark);
+  border-radius: 12px;
+  text-align: center;
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 18px;
+  letter-spacing: -0.005em;
+}
+
+.final-line {
+  text-align: center;
+  margin-top: 4rem;
+}
+.final-line .fl-q {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: clamp(22px, 3vw, 38px);
+  line-height: 1.35;
+  color: rgba(245,242,236,0.85);
+  margin-bottom: 1.5rem;
+  max-width: 32ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+.final-line .fl-q strong {
+  color: var(--eez-orange);
+  font-style: normal;
+  font-weight: 400;
+  font-family: inherit;
+}
+.final-line .fl-ask {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(28px, 4.5vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--eez-cream);
+  margin-bottom: 0;
+}
+.final-line .fl-ask em {
+  color: var(--eez-green);
+  font-style: italic;
+}
+
+.contact-strip {
+  margin-top: 3.5rem;
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: rgba(245,242,236,0.55);
+  text-transform: uppercase;
+  padding: 14px 0;
+  border-top: 1px solid rgba(245,242,236,0.12);
+}
+.contact-strip .cs-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.contact-strip .cs-item strong { color: var(--eez-cream); font-weight: 700; }
+.contact-strip a { color: var(--eez-green); text-decoration: none; }
+
+@media (max-width: 900px) {
+  .ask-grid { grid-template-columns: 1fr; }
+}
+
+</style>
+
+<!-- ============================================================
+     SLIDE 9 — DEFENSIBILITY
+     ============================================================ -->
+<section id="s9" class="slide" data-slide="09">
+  <div class="slide-num"><span class="num">09</span> · Why this wins</div>
+  <div class="wrap">
+    <div class="kicker reveal">Yes — and banks can't build this themselves.</div>
+    <h1 class="title reveal d1">
+      The signals exist <em>outside</em><br/>
+      bank infrastructure.
+    </h1>
+    <p class="body reveal d2" style="max-width: 64ch;">
+      Pre-transaction fraud isn't a feature banks have failed to build — it's a feature their architecture <strong>cannot reach.</strong> Their data doesn't see the message before it becomes a click. Ours does.
+    </p>
+
+    <div class="reveal d3">
+      <div class="def-table">
+        <div class="def-row head">
+          <div class="def-cell"></div>
+          <div class="def-cell">Traditional bank fraud stack</div>
+          <div class="def-cell eez">eez. layer</div>
+        </div>
+        <div class="def-row">
+          <div class="def-cell" data-label="Dimension">Visibility</div>
+          <div class="def-cell bank" data-label="Bank stack">Transaction data only</div>
+          <div class="def-cell eez" data-label="eez.">Pre-transaction signals — message, link, sender, context</div>
+        </div>
+        <div class="def-row">
+          <div class="def-cell" data-label="Dimension">Posture</div>
+          <div class="def-cell bank" data-label="Bank stack">Reactive — detect, freeze, dispute</div>
+          <div class="def-cell eez" data-label="eez.">Preventative — verify, advise, redirect</div>
+        </div>
+        <div class="def-row">
+          <div class="def-cell" data-label="Dimension">Architecture</div>
+          <div class="def-cell bank" data-label="Bank stack">Closed — internal systems only</div>
+          <div class="def-cell eez" data-label="eez.">Cross-platform — wherever the user encounters fraud</div>
+        </div>
+        <div class="def-row">
+          <div class="def-cell" data-label="Dimension">Behavior data</div>
+          <div class="def-cell bank" data-label="Bank stack">Implicit — derived from transactions</div>
+          <div class="def-cell eez" data-label="eez.">Explicit — Leakability Score, surveyed and observed</div>
+        </div>
+        <div class="def-row">
+          <div class="def-cell" data-label="Dimension">Feedback loop</div>
+          <div class="def-cell bank" data-label="Bank stack">Rules-based, slow to update</div>
+          <div class="def-cell eez" data-label="eez.">Continuous — every interaction sharpens the model</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="def-summary reveal d4">
+      Banks have <em>scale and trust.</em> We have the <em>signal layer they cannot build.</em><br/>The relationship is structurally complementary — not competitive.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 10 — UNIT ECONOMICS
+     ============================================================ -->
+<section id="s10" class="slide dark-bg" data-slide="10">
+  <div class="slide-num"><span class="num">10</span> · The unit economics</div>
+  <div class="wrap">
+    <div class="kicker reveal">Yes — and the math works.</div>
+    <h1 class="title reveal d1">
+      Every protected user saves a bank<br/>
+      <em style="color: var(--eez-green);">~$10,300</em> per year.
+    </h1>
+
+    <div class="unit-grid">
+      <div class="unit-stack">
+        <div class="unit-row reveal d2">
+          <div class="ur-num">$1,799</div>
+          <div>
+            <div class="ur-lbl">Loss avoided / customer / year</div>
+            <div class="ur-desc">Average annual fraud loss per banked young adult, weighted across attempt and incidence rates.</div>
+          </div>
+        </div>
+        <div class="unit-row reveal d3">
+          <div class="ur-num orange">×5.75</div>
+          <div>
+            <div class="ur-lbl">Bank cost multiplier</div>
+            <div class="ur-desc">Operations + investigations + compliance + remediation + support, per LexisNexis 2024.</div>
+          </div>
+        </div>
+        <div class="unit-row reveal d4">
+          <div class="ur-num green">$10,344</div>
+          <div>
+            <div class="ur-lbl">Bank value / protected customer / yr</div>
+            <div class="ur-desc">$1,799 × 5.75 = total annual value generated for the bank, per customer who would otherwise have been defrauded.</div>
+          </div>
+        </div>
+        <div class="unit-row reveal d5">
+          <div class="ur-num orange">20%</div>
+          <div>
+            <div class="ur-lbl">Expected fraud reduction</div>
+            <div class="ur-desc">Conservative pre-transaction prevention rate, derived from Regula / Forrester research.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal d3">
+        <div class="scale-card">
+          <div class="sc-tag">US Market · base case</div>
+          <div class="sc-headline">At <em>10% adoption</em> across banked US adults, eez. generates <em>$8.4B</em> in annual bank-side value.</div>
+          <div class="sc-rows">
+            <div class="sr bear">
+              <div class="sr-name">Conservative<br/><span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; opacity: 0.6;">5% adoption</span></div>
+              <div class="sr-bar"><div class="fill" style="--w: 25%"></div></div>
+              <div class="sr-amt">$4.2B</div>
+            </div>
+            <div class="sr base">
+              <div class="sr-name">Base<br/><span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; opacity: 0.6;">10% adoption</span></div>
+              <div class="sr-bar"><div class="fill" style="--w: 50%"></div></div>
+              <div class="sr-amt">$8.4B</div>
+            </div>
+            <div class="sr bull">
+              <div class="sr-name">Strong<br/><span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; opacity: 0.6;">20% adoption</span></div>
+              <div class="sr-bar"><div class="fill" style="--w: 100%"></div></div>
+              <div class="sr-amt">$16.8B</div>
+            </div>
+          </div>
+          <div class="scale-foot">
+            Even at the conservative case — <strong>$4.2B annually</strong> — the value to the US banking system is meaningfully larger than the entire US fraud-prevention market is today.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-note">Calculated · 162M banked US adults (18–59) · LexisNexis 2024 multiplier · Regula / Forrester prevention efficacy · model assumptions documented in financial appendix</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 11 — TAM / SAM / SOM + ADJACENT MARKET
+     ============================================================ -->
+<section id="s11" class="slide" data-slide="11">
+  <div class="slide-num"><span class="num">11</span> · The market</div>
+  <div class="wrap">
+    <div class="kicker reveal">Yes — and the market is still growing.</div>
+    <h1 class="title reveal d1">
+      A growing market<br/>
+      with a <em>vacant corner.</em>
+    </h1>
+
+    <div class="market-grid">
+      <div class="reveal d2">
+        <div class="tam-rings">
+          <div class="tam-ring tam">TAM<span class="tr-val">$90B</span></div>
+          <div class="tam-ring sam">SAM<span class="tr-val">$13B</span></div>
+          <div class="tam-ring som">SOM<span class="tr-val">$2.1B</span></div>
+        </div>
+      </div>
+
+      <div class="market-detail">
+        <div class="market-card reveal d2">
+          <div class="mc-tag">TAM · Global · 2030</div>
+          <div class="mc-num">$90B</div>
+          <div class="mc-title">Fraud detection &amp; prevention</div>
+          <div class="mc-desc">Growing at 18.7% CAGR. Source · Grand View Research 2024.</div>
+        </div>
+        <div class="market-card reveal d3">
+          <div class="mc-tag">SAM · US · by 2033</div>
+          <div class="mc-num">$13B</div>
+          <div class="mc-title">US fraud-prevention market</div>
+          <div class="mc-desc">$5.6B today, 9.8% CAGR. Source · IMARC Group.</div>
+        </div>
+        <div class="market-card som reveal d4">
+          <div class="mc-tag">SOM · Our slice</div>
+          <div class="mc-num">$2.1B</div>
+          <div class="mc-title">Pre-transaction prevention layer</div>
+          <div class="mc-desc">Capturable through B2B SaaS contracts with banks &amp; fintechs serving digital-first customers.</div>
+        </div>
+
+        <div class="adjacent-row reveal d5">
+          <div class="ar-tag">+ Adjacent market</div>
+          <div class="ar-text">
+            <strong>B2B employee fraud-awareness training for banks &amp; fintechs.</strong> Same product, institutional buyer. Surfaced by NY Advisory Group — banks are legally required to train staff on fraud recognition; eez.'s behavioral approach translates directly. Second market, no second product.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 12 — TRAJECTORY
+     ============================================================ -->
+<section id="s12" class="slide" data-slide="12">
+  <div class="slide-num"><span class="num">12</span> · The build · 3-year hypothesis</div>
+  <div class="wrap">
+    <div class="kicker reveal">Yes — and we know how to build to it.</div>
+    <div class="hyp-flag reveal d1">Pre-pilot · projected · model documented</div>
+    <h1 class="title reveal d1">
+      Build &amp; validation in Y1.<br/>
+      <em>Scale through partnership</em> in Y2–Y3.
+    </h1>
+
+    <div class="traj-grid">
+      <div class="reveal d2">
+        <div class="rev-curve-wrap">
+          <svg viewBox="0 0 580 360" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="revGrad" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#FB6F3A" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="#FB6F3A" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
+            <text x="0" y="20" font-family="Montserrat,sans-serif" font-size="13" font-weight="700" fill="#131333">Total income · 3-year projection</text>
+            <text x="0" y="38" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" letter-spacing="1.2">REVENUE + GRANTS · MODEL DOCUMENTED IN APPENDIX</text>
+
+            <!-- gridlines -->
+            <line x1="80" y1="80" x2="540" y2="80" stroke="rgba(19,19,51,0.04)"/>
+            <line x1="80" y1="160" x2="540" y2="160" stroke="rgba(19,19,51,0.04)"/>
+            <line x1="80" y1="240" x2="540" y2="240" stroke="rgba(19,19,51,0.04)"/>
+            <line x1="80" y1="300" x2="540" y2="300" stroke="rgba(19,19,51,0.12)"/>
+
+            <text x="75" y="304" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" text-anchor="end">$0</text>
+            <text x="75" y="244" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" text-anchor="end">$150K</text>
+            <text x="75" y="164" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" text-anchor="end">$300K</text>
+            <text x="75" y="84" font-family="JetBrains Mono,monospace" font-size="10" fill="#a5a09a" text-anchor="end">$450K</text>
+
+            <!-- Curve: Y1 $60K, Y2 $185K, Y3 $445K -->
+            <!-- $60K = 276, $185K = 226, $445K = 84 -->
+            <path class="curve-area-anim" d="M 160,276 L 350,226 L 510,84 L 510,300 L 160,300 Z" fill="url(#revGrad)"/>
+            <path class="curve-line-anim" d="M 160,276 L 350,226 L 510,84" fill="none" stroke="#FB6F3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- data points -->
+            <circle cx="160" cy="276" r="6" fill="#FB6F3A" stroke="#F5F2EC" stroke-width="2.5"/>
+            <circle cx="350" cy="226" r="6" fill="#FB6F3A" stroke="#F5F2EC" stroke-width="2.5"/>
+            <circle cx="510" cy="84" r="8" fill="#5957F0" stroke="#F5F2EC" stroke-width="2.5"/>
+
+            <!-- labels above points -->
+            <text x="160" y="262" font-family="DM Serif Display,serif" font-size="16" fill="#131333" text-anchor="middle">$60K</text>
+            <text x="350" y="212" font-family="DM Serif Display,serif" font-size="18" fill="#131333" text-anchor="middle">$185K</text>
+            <text x="510" y="66" font-family="DM Serif Display,serif" font-size="22" fill="#5957F0" text-anchor="middle">$445K</text>
+
+            <!-- x labels -->
+            <text x="160" y="324" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#131333" font-weight="700" text-anchor="middle" letter-spacing="1">YEAR 1</text>
+            <text x="350" y="324" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#131333" font-weight="700" text-anchor="middle" letter-spacing="1">YEAR 2</text>
+            <text x="510" y="324" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#131333" font-weight="700" text-anchor="middle" letter-spacing="1">YEAR 3</text>
+
+            <text x="160" y="342" font-family="Montserrat,sans-serif" font-size="10" fill="#a5a09a" text-anchor="middle">Build · pilot</text>
+            <text x="350" y="342" font-family="Montserrat,sans-serif" font-size="10" fill="#a5a09a" text-anchor="middle">Partnership scale</text>
+            <text x="510" y="342" font-family="Montserrat,sans-serif" font-size="10" fill="#a5a09a" text-anchor="middle">Embedded layer</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="phase-stack">
+        <div class="phase-row reveal d3">
+          <div>
+            <div class="pr-yr">'26</div>
+            <div class="pr-yr-l">Year 1</div>
+          </div>
+          <div>
+            <div class="pr-title">Build &amp; validate</div>
+            <div class="pr-body">First university pilot. 3K students reached. Stripe / Plaid / NY Advisory feedback loop active. Grants from CUNY Zahn, NEFE, FLEC. <strong>Income ~$60K.</strong></div>
+          </div>
+        </div>
+        <div class="phase-row reveal d4">
+          <div>
+            <div class="pr-yr">'27</div>
+            <div class="pr-yr-l">Year 2</div>
+          </div>
+          <div>
+            <div class="pr-title">Partnership scale</div>
+            <div class="pr-body">5 universities + first FinTech partner ($45K). 18K students reached. B2B training pilot with one bank. <strong>Income ~$185K.</strong></div>
+          </div>
+        </div>
+        <div class="phase-row reveal d5">
+          <div>
+            <div class="pr-yr">'28</div>
+            <div class="pr-yr-l">Year 3</div>
+          </div>
+          <div>
+            <div class="pr-title">Embedded layer</div>
+            <div class="pr-body">11 universities + 3 FinTech partners. 55K students reached. White-label API for bank integration. <strong>Income ~$445K · earned revenue 84%.</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="traj-summary">
+      <div class="traj-stat reveal d3">
+        <div class="ts-num orange">$193K</div>
+        <div class="ts-lbl">3-year funding gap · pre-seed ask</div>
+      </div>
+      <div class="traj-stat reveal d4">
+        <div class="ts-num">55K</div>
+        <div class="ts-lbl">Students reached by Y3</div>
+      </div>
+      <div class="traj-stat reveal d5">
+        <div class="ts-num">$10.40</div>
+        <div class="ts-lbl">Cost per student · Y3</div>
+      </div>
+      <div class="traj-stat reveal d6">
+        <div class="ts-num orange">22×</div>
+        <div class="ts-lbl">Earned revenue growth · Y1→Y3</div>
+      </div>
+    </div>
+
+    <div class="source-note">Hypothesis · model documented in EEZ Revenue Model · pre-pilot · scenario analysis available</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 13 — THE ASK + CLOSE
+     ============================================================ -->
+<section id="s13" class="slide dark-bg" data-slide="13">
+  <div class="slide-num"><span class="num">13</span> · The ask</div>
+  <div class="wrap">
+    <div class="kicker reveal" style="color: var(--eez-green);">Yes — and here's how to build with us.</div>
+    <h1 class="title reveal d1">
+      We're looking for partners<br/>
+      who can <em style="color: var(--eez-green);">build this with us.</em>
+    </h1>
+    <p class="body reveal d2" style="max-width: 64ch; color: rgba(245,242,236,0.75);">
+      The product is real. The market is large. The unit economics are sound. What we need next is the operational and capital scaffolding to move from prototype to pilot to scale — and the right people around the table.
+    </p>
+
+    <div class="ask-grid">
+      <div class="ask-card reveal d3">
+        <div class="ask-icon">P</div>
+        <div class="ask-tag">Partnerships</div>
+        <div class="ask-title">Pilot universities &amp; banks</div>
+        <div class="ask-body">Warm intros to financial institutions willing to run a 6–12 month pre-transaction pilot. Universities open to behavioral-research partnerships. Fintechs reaching young-adult cohorts.</div>
+      </div>
+      <div class="ask-card reveal d4">
+        <div class="ask-icon">T</div>
+        <div class="ask-tag">Tech leadership</div>
+        <div class="ask-title">A technical co-founder or head of engineering</div>
+        <div class="ask-body">Someone to own the product layer end-to-end as we move from prototype to pilot. AI/ML background, comfort with sensitive data, fintech-adjacent experience preferred.</div>
+      </div>
+      <div class="ask-card reveal d5">
+        <div class="ask-icon">$</div>
+        <div class="ask-tag">Capital</div>
+        <div class="ask-title">Pre-seed funding · $193K runway</div>
+        <div class="ask-body">Grants, social-impact capital, or a small angel round to bridge the 3-year operating gap as earned revenue scales. We're optimizing for partners who care about Gen Z financial resilience.</div>
+      </div>
+    </div>
+
+    <div class="ask-open reveal d6">
+      We're also open to forms of help we haven't named yet. <em>If you see something we're missing — tell us.</em>
+    </div>
+
+    <div class="final-line reveal d6" style="margin-top: 4rem;">
+      <div class="fl-q">If every <strong>12 seconds</strong> someone loses trust, money, or control…</div>
+      <div class="fl-ask">would you invest in <em>rebuilding the system?</em></div>
+    </div>
+
+    <div class="contact-strip reveal d6">
+      <div class="cs-item"><strong>Project EEZ</strong></div>
+      <div class="cs-item">Instagram · <a href="https://www.instagram.com/project.eez/" target="_blank">@project.eez</a></div>
+      <div class="cs-item">eez. team · CUNY · NYC</div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   EEZ Investor Deck · Navigation + State
+   ============================================================ */
+
+const slides = Array.from(document.querySelectorAll('section.slide'));
+const progressBar = document.getElementById('progressBar');
+const ftPage = document.getElementById('ftPage');
+const deckFooter = document.getElementById('deckFooter');
+const nextBtn = document.getElementById('nextBtn');
+
+let currentSlideIdx = 0;
+const total = slides.length;
+
+const TODAY = '27 APR 2026';
+
+/* ---- Reveal observer ---- */
+const revealIO = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+document.querySelectorAll('.reveal').forEach(el => revealIO.observe(el));
+
+/* ---- Slide-level observer for footer + body theme ---- */
+const slideIO = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting && e.intersectionRatio > 0.5) {
+      e.target.classList.add('in');
+      const idx = slides.indexOf(e.target);
+      if (idx >= 0) {
+        currentSlideIdx = idx;
+        const num = String(idx + 1).padStart(2, '0');
+        const tot = String(total).padStart(2, '0');
+        if (ftPage) ftPage.textContent = `${num} / ${tot} · ${TODAY}`;
+
+        // toggle dark footer for dark-bg slides
+        if (e.target.classList.contains('dark-bg')) {
+          deckFooter.classList.add('dark');
+          document.body.classList.add('dark-bg');
+        } else {
+          deckFooter.classList.remove('dark');
+          document.body.classList.remove('dark-bg');
+        }
+      }
+    }
+  });
+}, { threshold: [0.5, 0.7] });
+slides.forEach(s => slideIO.observe(s));
+
+/* ---- Progress ---- */
+window.addEventListener('scroll', () => {
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = (window.scrollY / docH) * 100;
+  progressBar.style.width = pct + '%';
+}, { passive: true });
+
+/* ---- Next button + keyboard ---- */
+function goTo(idx) {
+  idx = Math.max(0, Math.min(slides.length - 1, idx));
+  slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  currentSlideIdx = idx;
+}
+
+if (nextBtn) {
+  nextBtn.addEventListener('click', () => goTo(currentSlideIdx + 1));
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+    e.preventDefault(); goTo(currentSlideIdx + 1);
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    e.preventDefault(); goTo(currentSlideIdx - 1);
+  } else if (e.key === 'Home') {
+    e.preventDefault(); goTo(0);
+  } else if (e.key === 'End') {
+    e.preventDefault(); goTo(slides.length - 1);
+  }
+});
+
+/* set initial footer state */
+setTimeout(() => {
+  if (slides[0]) {
+    if (slides[0].classList.contains('dark-bg')) {
+      deckFooter.classList.add('dark');
+      document.body.classList.add('dark-bg');
+    }
+  }
+}, 100);
+
+</script>
+
+</body>
+</html>
